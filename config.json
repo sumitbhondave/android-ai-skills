@@ -12,15 +12,18 @@
         "security",
         "performance",
         "concurrency",
-        "quality"
+        "quality",
+        "test-coverage"
       ]
     },
     "security": {
-      "description": "Deep focus on OWASP and security vulnerabilities",
+      "description": "Deep focus on OWASP MASVS mobile security",
       "focus": [
         "security",
         "secret-leaks",
-        "injection"
+        "injection",
+        "ipc-intent-safety",
+        "insecure-data-storage"
       ]
     },
     "performance": {
@@ -28,7 +31,31 @@
       "focus": [
         "performance",
         "memory",
-        "latency"
+        "latency",
+        "main-thread-io",
+        "recomposition",
+        "battery"
+      ]
+    },
+    "concurrency": {
+      "description": "Coroutine and threading safety focus",
+      "focus": [
+        "concurrency",
+        "race-conditions",
+        "coroutine-scope-misuse",
+        "threading",
+        "lifecycle-leaks"
+      ]
+    },
+    "maintainability": {
+      "description": "Architecture, testability and code quality focus",
+      "focus": [
+        "quality",
+        "architecture",
+        "testability",
+        "test-coverage",
+        "complexity",
+        "deprecated-apis"
       ]
     }
   }

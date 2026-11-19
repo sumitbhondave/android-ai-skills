@@ -66,6 +66,15 @@ def check_prereqs():
         print("-" * 20)
         return False
 
+    # OS-specific runtime guidance: the skill adapts its commands to the detected shell.
+    os_type = platform.system()
+    if os_type == "Windows":
+        print_info("Windows detected: skills adapt their commands to PowerShell at runtime.")
+        print_info("  For best results, ensure 'gh' is on PATH in your PowerShell profile.")
+        print_info("  Git Bash also works — skills detect the shell and translate POSIX idioms.")
+    else:
+        print_info(f"{os_type} detected: skills will use POSIX shell commands.")
+
     print_success("All prerequisites met!")
     return True
 
@@ -99,12 +108,33 @@ def verify_skill_integrity(skill_name, repo_path):
     skill_dir = os.path.join(repo_path, "skills", skill_name)
     for root, _, files in os.walk(skill_dir):
         for file in files:
+            # Skip hidden files (e.g., .DS_Store) — OS metadata, never part of a skill.
+            if file.startswith("."):
+                continue
             full_path = os.path.join(root, file)
             rel_path = os.path.relpath(full_path, repo_path)
             actual_hash = get_hash(full_path)
             expected = f"{actual_hash}  {rel_path}"
             if expected not in stored:
                 print_error(f"Integrity check failed for {rel_path}!")
+                return False
+
+    # Bi-directional check: every manifest entry for this skill must exist on disk.
+    # (Catches files deleted from the repo folder — the walk above only sees what exists.)
+    manifest_prefixes = (f"skills/{skill_name}/", f"skills{os.sep}{skill_name}{os.sep}")
+    for line in stored:
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split("  ", 1)
+        if len(parts) != 2:
+            print_info(f"⚠️  Malformed line in CHECKSUMS.txt skipped: {line[:60]}")
+            continue
+        rel_path = parts[1].strip()
+        if rel_path.startswith(manifest_prefixes):
+            if not os.path.exists(os.path.join(repo_path, rel_path)):
+                print_error(f"Integrity check failed: {rel_path} is in CHECKSUMS.txt but MISSING on disk!")
+                print_info("    Fix: re-clone the repo, or (if the deletion was intentional) run: python3 gen-checksums.py")
                 return False
     return True
 
@@ -183,9 +213,20 @@ def main():
         if install_skill(args.skill, args.target, repo_path, args.dry_run):
             print_header("Installation Complete")
             print_success(f"Skill '{args.skill}' is now active!")
+            # Build the usage example from the skill's own manifest (no hardcoded skill names).
+            try:
+                with open(os.path.join(repo_path, "skills", args.skill, "skill.json"), encoding="utf-8") as fh:
+                    manifest = json.load(fh)
+                command = manifest.get("invocation", {}).get("command", f"/{args.skill}").lstrip("/")
+                required_params = [name for name, spec in manifest.get("parameters", {}).items()
+                                   if isinstance(spec, dict) and spec.get("required")]
+                usage_params = " ".join(f"<{p}>" for p in required_params)
+                usage_example = f"/{command} {usage_params}".strip()
+            except (OSError, ValueError):
+                usage_example = f"/{args.skill}"
             print("\nNext Steps:")
             print(" 1. Authenticate: `gh auth login`")
-            print(" 2. Use it: `/review-pr 7` (or your specific skill command)")
+            print(f" 2. Use it: `{usage_example}`")
         return
 
     if args.all:

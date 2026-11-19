@@ -22,9 +22,14 @@ def main():
     checksums_file = os.path.join(repo_root, "CHECKSUMS.txt")
     signature_file = os.path.join(repo_root, "CHECKSUMS.txt.asc")
 
-    # Find all skill files except _template and the checksums file itself
+    # Find all skill files except _template and the checksums file itself.
+    # Explicitly exclude hidden files (e.g., .DS_Store) — they are OS metadata,
+    # never part of a skill, and must never be hashed into the manifest.
     files = sorted(glob.glob(os.path.join(repo_root, "skills", "**", "*"), recursive=True))
-    files = [f for f in files if os.path.isfile(f) and "_template" not in f]
+    files = [f for f in files
+             if os.path.isfile(f)
+             and "_template" not in f
+             and not any(part.startswith(".") for part in os.path.relpath(f, repo_root).split(os.sep))]
 
     if args.check:
         if not os.path.exists(checksums_file):

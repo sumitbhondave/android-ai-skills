@@ -1,6 +1,6 @@
 {
   "name": "review-pr",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "prompt",
   "invocation": {
     "command": "/review-pr",
@@ -14,9 +14,11 @@
       "type": "string",
       "required": true,
       "description": "PR number, URL, or path to a .diff file"
+    },
+    "profile": {
+      "type": "string",
+      "required": false,
+      "description": "Optional review focus profile. Valid values are defined in config.json under 'profiles' (default, security, performance, concurrency, maintainability). Syntax: /review-pr <pr> --profile <name>"
     }
-  },
-  "env": {
-    "GH_TOKEN": "Optional; prefers gh CLI keyring"
   }
 }

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-11-05
+### Added
+- `review-pr`: prompt-injection guard — PR content is treated as untrusted data; commands and approvals can never be sourced from PR content.
+- `review-pr`: `--profile` flag is now a real, documented parameter (`skill.json`), with precedence chain and unknown-profile fallback.
+- `review-pr`: two new review profiles — `concurrency` and `maintainability` (5 total, defined in `config.json`).
+- `review-pr`: label pipeline hardening — `gh label list --limit 1000` plus 422/already-exists fallback logic.
+- `review-pr`: stale head-SHA guard — re-fetches `headRefOid` before posting; aborts with re-run/abort options if the PR head moved during the review dialogue.
+
 ## [1.0.0] - 2026-10-22
 ### Initial Release
 - Initial public release of `android-ai-skills`.
