@@ -29,7 +29,7 @@ def main():
     files = [f for f in files
              if os.path.isfile(f)
              and "_template" not in f
-             and not any(part.startswith(".") for part in os.path.relpath(f, repo_root).split(os.sep))]
+             and not any(part.startswith(".") for part in os.path.relpath(f, repo_root).replace(os.sep, "/").split("/"))]
 
     if args.check:
         if not os.path.exists(checksums_file):
@@ -51,7 +51,7 @@ def main():
             stored_checksums = f.read().splitlines()
 
         for file_path in files:
-            rel_path = os.path.relpath(file_path, repo_root)
+            rel_path = os.path.relpath(file_path, repo_root).replace(os.sep, "/")
             current_hash = get_sha256(file_path)
             expected = f"{current_hash}  {rel_path}"
             if expected not in stored_checksums:
@@ -76,7 +76,7 @@ def main():
     else:
         with open(checksums_file, "w") as f:
             for file_path in files:
-                rel_path = os.path.relpath(file_path, repo_root)
+                rel_path = os.path.relpath(file_path, repo_root).replace(os.sep, "/")
                 f.write(f"{get_sha256(file_path)}  {rel_path}\n")
         print(f"Generated {checksums_file}")
 

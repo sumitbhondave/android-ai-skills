@@ -112,7 +112,8 @@ def verify_skill_integrity(skill_name, repo_path):
             if file.startswith("."):
                 continue
             full_path = os.path.join(root, file)
-            rel_path = os.path.relpath(full_path, repo_path)
+            # CHECKSUMS.txt always stores forward-slash paths; normalize on Windows.
+            rel_path = os.path.relpath(full_path, repo_path).replace(os.sep, "/")
             actual_hash = get_hash(full_path)
             expected = f"{actual_hash}  {rel_path}"
             if expected not in stored:

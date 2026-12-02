@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [1.1.1] - 2026-12-02
 ### Fixed
+- Windows CI: normalized path separators when comparing against `CHECKSUMS.txt` (`gen-checksums.py`, `install.py`) — `os.path.relpath` returns backslashes on Windows, which never matched the forward-slash paths stored in the manifest, failing "Verify Checksums" and "Install Smoke" on `windows-latest`.
 - Regenerated `CHECKSUMS.txt` — stale hashes for `skills/review-pr/README.md` and `skills/review-pr/command.md` caused the "Verify Checksums" CI step (and, downstream, the "Install Smoke" jobs) to fail on all platforms.
 ### Added
 - Version-controlled pre-commit hook (`.githooks/pre-commit`) that blocks commits with stale checksums. One-time activation: `git config core.hooksPath .githooks`.
