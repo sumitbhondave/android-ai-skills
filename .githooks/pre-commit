@@ -1,0 +1,13 @@
+#!/bin/sh
+# Pre-commit hook: block commits with stale CHECKSUMS.txt.
+# Regenerate with `python3 gen-checksums.py` if this fails.
+# One-time activation: git config core.hooksPath .githooks
+python3 gen-checksums.py --check >/dev/null 2>&1
+if [ $? -ne 0 ]; then
+    echo ""
+    echo "❌ Commit blocked: CHECKSUMS.txt is stale (skill files changed without regenerating checksums)."
+    echo "   Fix:  python3 gen-checksums.py && git add CHECKSUMS.txt"
+    echo ""
+    exit 1
+fi
+exit 0

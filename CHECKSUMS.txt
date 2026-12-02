@@ -1,5 +1,5 @@
 252c4dd479b13b7417d09224b7cd5646a663ea569f7a91296e976da9bc35afad  skills/review-pr/GEMINI.md
-cb1c6c44e0fe876056ff7af75ebff65f6b813e808682b081a4cfa2ddeab5169f  skills/review-pr/README.md
+dc10a8d5fa8475f5a5f58471792b4bf08fae296b65377428683a81f7b7414ee8  skills/review-pr/README.md
 8400a99a303b26f4aca73b43a5f8320711c5aaa2ea05d07a331a0d793cd62c27  skills/review-pr/SKILL.md
-d6617565ff51522903eb3e334c7e62c7adc861b25eb6826b6bba71d9b6a6264a  skills/review-pr/command.md
+993c2391bd6d00436b9e5d98b029c7969c2f82807525ee63e127cc86b76a8a03  skills/review-pr/command.md
 e95b5b219042d737432301a7fb749a576cd1c318376089c5a3e4094e16c2759e  skills/review-pr/skill.json

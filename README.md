@@ -82,3 +82,9 @@ Want to add a new skill? It's a 3-step flow:
 1. **Scaffold**: Run `python3 new-skill.py my-skill --desc "..." --aliases "/m"`
 2. **Develop**: Edit the prompts in `skills/my-skill/` (focus on Step 3 analysis).
 3. **Submit**: Run `python3 gen-checksums.py` and open a PR.
+
+> **One-time setup for contributors**: enable the pre-commit hook that keeps `CHECKSUMS.txt` in sync with skill files:
+> ```bash
+> git config core.hooksPath .githooks
+> ```
+> If a commit is blocked, run `python3 gen-checksums.py` and stage `CHECKSUMS.txt` again.

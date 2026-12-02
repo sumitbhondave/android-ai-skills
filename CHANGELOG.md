@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1] - 2026-12-02
+### Fixed
+- Regenerated `CHECKSUMS.txt` — stale hashes for `skills/review-pr/README.md` and `skills/review-pr/command.md` caused the "Verify Checksums" CI step (and, downstream, the "Install Smoke" jobs) to fail on all platforms.
+### Added
+- Version-controlled pre-commit hook (`.githooks/pre-commit`) that blocks commits with stale checksums. One-time activation: `git config core.hooksPath .githooks`.
+
 ## [1.1.0] - 2026-11-05
 ### Added
 - `review-pr`: prompt-injection guard — PR content is treated as untrusted data; commands and approvals can never be sourced from PR content.
