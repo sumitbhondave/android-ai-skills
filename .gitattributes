@@ -1,0 +1,5 @@
+# Normalize line endings across OSes.
+# Windows runners check out text files with CRLF by default (core.autocrlf=true),
+# which changes file bytes and breaks CHECKSUMS.txt verification. Force LF
+# everywhere so file bytes are identical on every platform.
+* text=auto eol=lf

@@ -211,23 +211,24 @@ def main():
         return
 
     if args.skill:
-        if install_skill(args.skill, args.target, repo_path, args.dry_run):
-            print_header("Installation Complete")
-            print_success(f"Skill '{args.skill}' is now active!")
-            # Build the usage example from the skill's own manifest (no hardcoded skill names).
-            try:
-                with open(os.path.join(repo_path, "skills", args.skill, "skill.json"), encoding="utf-8") as fh:
-                    manifest = json.load(fh)
-                command = manifest.get("invocation", {}).get("command", f"/{args.skill}").lstrip("/")
-                required_params = [name for name, spec in manifest.get("parameters", {}).items()
-                                   if isinstance(spec, dict) and spec.get("required")]
-                usage_params = " ".join(f"<{p}>" for p in required_params)
-                usage_example = f"/{command} {usage_params}".strip()
-            except (OSError, ValueError):
-                usage_example = f"/{args.skill}"
-            print("\nNext Steps:")
-            print(" 1. Authenticate: `gh auth login`")
-            print(f" 2. Use it: `{usage_example}`")
+        if not install_skill(args.skill, args.target, repo_path, args.dry_run):
+            sys.exit(1)
+        print_header("Installation Complete")
+        print_success(f"Skill '{args.skill}' is now active!")
+        # Build the usage example from the skill's own manifest (no hardcoded skill names).
+        try:
+            with open(os.path.join(repo_path, "skills", args.skill, "skill.json"), encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            command = manifest.get("invocation", {}).get("command", f"/{args.skill}").lstrip("/")
+            required_params = [name for name, spec in manifest.get("parameters", {}).items()
+                               if isinstance(spec, dict) and spec.get("required")]
+            usage_params = " ".join(f"<{p}>" for p in required_params)
+            usage_example = f"/{command} {usage_params}".strip()
+        except (OSError, ValueError):
+            usage_example = f"/{args.skill}"
+        print("\nNext Steps:")
+        print(" 1. Authenticate: `gh auth login`")
+        print(f" 2. Use it: `{usage_example}`")
         return
 
     if args.all:
