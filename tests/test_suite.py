@@ -27,8 +27,11 @@ def get_sha256(file_path):
             sha256_hash.update(byte_block)
     return sha256_hash.hexdigest()
 
-def read_file(path):
-    with open(path, encoding="utf-8") as fh:
+def read_file(path, mode="r"):
+    # Text mode must always decode as UTF-8 (files contain emoji/UTF-8 content);
+    # binary mode must not receive an encoding argument.
+    kwargs = {} if "b" in mode else {"encoding": "utf-8"}
+    with open(path, mode, **kwargs) as fh:
         return fh.read()
 
 # ============ A. Integrity & tampering ============
@@ -43,27 +46,27 @@ def test_integrity_modified_file():
     """Modified file must be caught (disk -> manifest direction)."""
     import install
     target = os.path.join(repo_root, "skills", "review-pr", "GEMINI.md")
-    backup = read_file(target)
+    backup = read_file(target, "rb")
     try:
         with open(target, "a", encoding="utf-8") as fh:
             fh.write("\n<!-- tampered -->")
         ok = not install.verify_skill_integrity("review-pr", repo_root)
         record("integrity: modified file caught", ok)
     finally:
-        with open(target, "w", encoding="utf-8") as fh:
+        with open(target, "wb") as fh:
             fh.write(backup)
 
 def test_integrity_deleted_file():
     """Deleted file (in manifest, missing on disk) must be caught."""
     import install
     target = os.path.join(repo_root, "skills", "review-pr", "GEMINI.md")
-    backup = read_file(target)
+    backup = read_file(target, "rb")
     try:
         os.remove(target)
         ok = not install.verify_skill_integrity("review-pr", repo_root)
         record("integrity: deleted file caught (manifest->disk)", ok)
     finally:
-        with open(target, "w", encoding="utf-8") as fh:
+        with open(target, "wb") as fh:
             fh.write(backup)
 
 def test_integrity_hidden_files_ignored():
@@ -88,7 +91,7 @@ def test_integrity_malformed_manifest_lines():
     """Malformed CHECKSUMS.txt lines must not crash the parser."""
     import install
     target = os.path.join(repo_root, "skills", "review-pr", "GEMINI.md")
-    backup = read_file(target)
+    backup = read_file(target, "rb")
     try:
         os.remove(target)
         # Capture the failure output; malformed lines must not raise
@@ -99,7 +102,7 @@ def test_integrity_malformed_manifest_lines():
         ok = result is False  # deleted file detected, no exception
         record("integrity: malformed manifest handled without crash", ok)
     finally:
-        with open(target, "w", encoding="utf-8") as fh:
+        with open(target, "wb") as fh:
             fh.write(backup)
 
 # ============ B. Installer behavior ============
